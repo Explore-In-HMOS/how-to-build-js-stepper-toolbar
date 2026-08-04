@@ -1,0 +1,254 @@
+/* ============================================================
+   Watch-Face Setup Wizard — responsive CSS for circular AND
+   rectangular wearable screens (FA JS UI / arkui-js).
+   Units: logical px (design-independent) + %. No vp (ArkTS only).
+   ============================================================ */
+
+. {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  background-color: #05070F;
+}
+
+/* flex:1 works here because the parent (.root) is a <div>. This gives the
+   stepper a RESOLVED height = window - toolbar, avoiding the documented
+   "stepper fills auto-height container -> clipping" bug. */
+.stepper {
+  flex: 1;
+  width: 100%;
+  background-color: #05070F;
+}
+
+/* Content of each step. stepper-item itself cannot take width/height/position
+   styles, so ALL sizing lives on this inner <div>. Bottom padding reserves
+   room for the stepper's own built-in prev/next nav bar. */
+.page {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 12px 16px 60px 16px;
+}
+
+.hdr {
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hdr-idx {
+  color: #6C7A99;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.hdr-title {
+  color: #FFFFFF;
+  font-size: 22px;
+  font-weight: bold;
+  margin-top: 2px;
+  text-align: center;
+  text-overflow: ellipsis;
+  max-lines: 1;
+}
+
+/* Scrollable body. flex:1 (parent .page is a div) resolves the height, which
+   is required for overflow:scroll to actually scroll instead of clip. */
+.body {
+  flex: 1;
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: scroll;
+  scrollbar-width: 4px;
+}
+
+/* Dividers: default divider color is ~3% alpha (nearly invisible) — we set an
+   explicit color + stroke-width so the hierarchy actually shows. Horizontal
+   length comes from the parent (.body) width, which is resolved to 100%. */
+.rule {
+  color: #2A3350;
+  stroke-width: 2px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.rule-soft {
+  color: #1A2136;
+  stroke-width: 1px;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+.field-label {
+  color: #C9D4E5;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* Inside a space-between row the label must be allowed to SHRINK (min-width:0)
+   and ellipsize, otherwise a long label ("Heart Rate") pushes the ON/OFF chip
+   off the narrow round-face row. flex takes effect because .row is a <div>. */
+.row .field-label {
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+  max-lines: 1;
+}
+
+.desc {
+  color: #8A97AE;
+  font-size: 14px;
+  margin-top: 6px;
+  line-height: 20px;
+}
+
+.select {
+  width: 100%;
+  margin-top: 8px;
+  font-size: 16px;
+  font-family: sans-serif;
+}
+
+.row {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Complication toggle chips (ON/OFF). Two class names are applied together:
+   "tgl on" / "tgl off". flex-shrink:0 keeps the chip at full size while the
+   label (above) absorbs any horizontal shortfall. */
+.tgl {
+  flex-shrink: 0;
+  font-size: 15px;
+  font-weight: bold;
+  padding: 4px 14px;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.on {
+  color: #05070F;
+  background-color: #4ADE80;
+}
+
+.off {
+  color: #8A97AE;
+  background-color: #161C2E;
+}
+
+.preview {
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* Swatch projected into the preview component's <slot>. */
+.swatch {
+  padding: 4px 12px;
+  border-radius: 12px;
+  border: 1px solid #FFFFFF;
+  align-items: center;
+  justify-content: center;
+}
+
+.swatch-name {
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+/* .status sits OUTSIDE the scrollable .body, so cap it to 2 lines with
+   ellipsis — a long message must not steal vertical room from the layout. */
+.status {
+  width: 100%;
+  color: #7FB5FF;
+  font-size: 13px;
+  text-align: center;
+  margin-top: 4px;
+  text-overflow: ellipsis;
+  max-lines: 2;
+}
+
+/* Toolbar. height is hard-fixed at 56px by the framework (height style is
+   ignored). Only style the surface + item text. */
+.toolbar {
+  width: 100%;
+  background-color: #0C1020;
+}
+
+.tbi {
+  color: #E6F0FF;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  max-lines: 1;
+}
+
+/* ---------- Circular watch faces ----------
+   No env(safe-area-inset-*) exists in FA JS UI, so we add a manual "padding
+   ring" and clip the frame to the inscribed circle. We RE-DECLARE exactly the
+   same properties that appear in the base rule to avoid the documented
+   "property set mismatch across @media blocks" display error. */
+@media screen and (round-screen: true) {
+  .page {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 20px 30px 66px 30px;
+  }
+  .{
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    background-color: #05070F;
+  }
+  /* The bottom of a circular face is its narrowest chord, so the full-width
+     toolbar would push its outer items (Save / Preview) under the bezel.
+     Cluster the three items toward the center with a horizontal padding ring
+     and lift the content off the very bottom edge with bottom padding, where
+     the visible chord is wider. (Full property set re-declared on purpose.) */
+  .toolbar {
+    width: 100%;
+    background-color: #0C1020;
+    box-sizing: border-box;
+    padding-left: 46px;
+    padding-right: 46px;
+    padding-bottom: 8px;
+    justify-content: center;
+  }
+  .tbi {
+    color: #E6F0FF;
+    font-size: 15px;
+    text-overflow: ellipsis;
+    max-lines: 1;
+  }
+  /* NOTE: the preview face lives in the style-scoped preview component, so its
+     round-screen shrink is declared in preview.css, not here. */
+}
+
+/* ---------- Very small rectangular faces ---------- */
+@media screen and (round-screen: false) and (max-width: 340) {
+  .hdr-title {
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 2px;
+    text-align: center;
+    text-overflow: ellipsis;
+    max-lines: 1;
+  }
+  /* Smaller toolbar labels so three items never crowd/clip on a narrow face. */
+  .tbi {
+    color: #E6F0FF;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    max-lines: 1;
+  }
+  /* NOTE: the preview face is shrunk for small rect faces in preview.css
+     (component-scoped styles cannot be reached from this page stylesheet). */
+}

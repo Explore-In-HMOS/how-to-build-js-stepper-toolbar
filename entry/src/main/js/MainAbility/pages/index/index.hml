@@ -1,0 +1,138 @@
+<!-- Register the custom "preview" component. src is resolved RELATIVE to this
+     page file. name/src are static (custom-component registration is not
+     data-bindable). The live preview swatch is projected into preview's <slot>. -->
+<element name="preview" src="../../common/components/preview/preview.hml"></element>
+
+<div class="root">
+  <!-- The stepper is given flex:1 inside the column root so its height resolves
+       to (window - toolbar). This is what keeps its built-in nav bar from being
+       clipped on round faces AND stops it colliding with the bottom toolbar. -->
+  <stepper id="wizard"
+           class="stepper"
+           index="{{ stepIndex }}"
+           onnext="onNext"
+           onback="onBack"
+           onchange="onChange"
+           onfinish="onFinish"
+           onskip="onSkip">
+
+    <!-- ===================== STEP 1: Choose Dial ===================== -->
+    <stepper-item label="{{ label0 }}" onappear="onStep0Appear">
+      <div class="page">
+        <div class="hdr">
+          <text class="hdr-idx">1 / 3</text>
+          <text class="hdr-title">Choose Dial</text>
+        </div>
+        <divider class="rule"></divider>
+
+        <div class="body">
+          <label class="field-label" target="dialSelect">Dial preset</label>
+          <select id="dialSelect" class="select" onchange="onDialChange">
+            <option for="{{ dials }}"
+                    value="{{ $idx }}"
+                    selected="{{ $idx === dialIndex }}">{{ $item.n }}</option>
+          </select>
+
+          <divider class="rule-soft"></divider>
+
+          <label class="desc">{{ curDialDesc }}</label>
+        </div>
+
+        <text class="status">{{ statusMsg }}</text>
+      </div>
+    </stepper-item>
+
+    <!-- ================== STEP 2: Set Complications ================== -->
+    <stepper-item label="{{ label1 }}" onappear="onStep1Appear">
+      <div class="page">
+        <div class="hdr">
+          <text class="hdr-idx">2 / 3</text>
+          <text class="hdr-title">Set Complications</text>
+        </div>
+        <divider class="rule"></divider>
+
+        <div class="body">
+          <div class="row" onclick="toggleDate">
+            <label class="field-label">Date</label>
+            <text class="{{ dateCls }}">{{ dateTxt }}</text>
+          </div>
+          <divider class="rule-soft"></divider>
+
+          <div class="row" onclick="toggleSteps">
+            <label class="field-label">Steps</label>
+            <text class="{{ stepsCls }}">{{ stepsTxt }}</text>
+          </div>
+          <divider class="rule-soft"></divider>
+
+          <div class="row" onclick="toggleHr">
+            <label class="field-label">Heart Rate</label>
+            <text class="{{ hrCls }}">{{ hrTxt }}</text>
+          </div>
+          <divider class="rule-soft"></divider>
+
+          <div class="row" onclick="toggleBatt">
+            <label class="field-label">Battery</label>
+            <text class="{{ battCls }}">{{ battTxt }}</text>
+          </div>
+
+          <divider class="rule"></divider>
+
+          <label class="field-label" target="secSelect">Secondary slot</label>
+          <select id="secSelect" class="select" onchange="onSecondaryChange">
+            <option for="{{ secondaries }}"
+                    value="{{ $idx }}"
+                    selected="{{ $idx === secondaryIndex }}">{{ $item.n }}</option>
+          </select>
+        </div>
+
+        <text class="status">{{ statusMsg }}</text>
+      </div>
+    </stepper-item>
+
+    <!-- ================ STEP 3: Pick Color & Preview ================ -->
+    <stepper-item label="{{ label2 }}" onappear="onStep2Appear">
+      <div class="page">
+        <div class="hdr">
+          <text class="hdr-idx">3 / 3</text>
+          <text class="hdr-title">Color &amp; Preview</text>
+        </div>
+        <divider class="rule"></divider>
+
+        <div class="body">
+          <label class="field-label" target="colorSelect">Face color</label>
+          <select id="colorSelect" class="select" onchange="onColorChange">
+            <option for="{{ colors }}"
+                    value="{{ $idx }}"
+                    selected="{{ $idx === colorIndex }}">{{ $item.n }}</option>
+          </select>
+
+          <divider class="rule-soft"></divider>
+
+          <!-- Live preview: the custom "preview" component receives data via
+               props, and the animated color swatch is INJECTED through its
+               <slot> (the <div class="swatch"> below is projected content). -->
+          <preview class="preview"
+                   dialname="{{ curDialName }}"
+                   facebg="{{ curColorVal }}"
+                   compsummary="{{ compSummary }}">
+            <div class="swatch" style="background-color : {{ curColorVal }};">
+              <text class="swatch-name">{{ curColorName }}</text>
+            </div>
+          </preview>
+        </div>
+
+        <text class="status">{{ statusMsg }}</text>
+      </div>
+    </stepper-item>
+  </stepper>
+
+  <!-- Persistent bottom toolbar, visible on ALL steps. Deliberately NOT
+       position:fixed — it is the last child of the column root, so it lays out
+       below the flex:1 stepper instead of floating over the stepper's own nav
+       bar (documented overlap hazard). <= 4 items keeps every item inline. -->
+  <toolbar class="toolbar">
+    <toolbar-item class="tbi" value="Save" onclick="onSave"></toolbar-item>
+    <toolbar-item class="tbi" value="Reset" onclick="onReset"></toolbar-item>
+    <toolbar-item class="tbi" value="Preview" onclick="onPreview"></toolbar-item>
+  </toolbar>
+</div>
